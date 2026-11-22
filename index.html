@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d4a26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>דוח מצברים</title>
+<style>
+:root{color-scheme:light dark;--bg:#e9ebe1;--card:#fff;--ink:#1b2014;--mute:#646a57;--line:#cfd2c3;--acc:#3d4a26;--accI:#fff;--ok:#17702f;--okb:#d8f0de;--bad:#b3261e;--badb:#fbe0dd;--off:#4d5244;--offb:#e2e4d9;--dis:#e6e8dd;--warn:#9a5b00;--warnb:#fdebc8}
+@media(prefers-color-scheme:dark){:root{--bg:#12150d;--card:#1d2116;--ink:#eef1e2;--mute:#9ca28d;--line:#363c29;--acc:#a9c46a;--accI:#11160a;--ok:#7fdc99;--okb:#1b3523;--bad:#ff9d94;--badb:#41201d;--off:#b6bba7;--offb:#2a2e21;--dis:#171a11;--warn:#ffc86b;--warnb:#3d2d10}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:var(--accI);padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;line-height:1.15}
+header small{display:block;font-size:14px;opacity:.85;margin-top:2px}
+.veh{margin-inline-start:auto;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.veh input{width:70px;height:42px}
+#new{height:42px;padding:0 10px;border:1.5px solid currentColor;border-radius:10px;background:none;color:inherit;font:inherit;font-size:14px;font-weight:600}
+main{max-width:560px;margin:0 auto;padding:6px 12px}
+h2{display:flex;align-items:center;gap:8px;margin:20px 2px 8px;font-size:17px;color:var(--acc)}
+.ctl{margin-inline-start:auto;display:flex;gap:6px}
+.ctl button{height:34px;min-width:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
+input{width:100%;min-width:0;height:46px;padding:0 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:19px;text-align:center;direction:ltr}
+input::placeholder{color:var(--mute);opacity:.45}
+input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+input:disabled{background:var(--dis);opacity:.4}
+.card{display:grid;gap:8px;padding:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--line);border-radius:12px}
+.card[data-st=ok]{border-inline-start-color:var(--ok)}
+.card[data-st=bad]{border-inline-start-color:var(--bad)}
+.card[data-st=off]{border-inline-start-color:var(--off)}
+.card[data-st=part]{border-inline-start-color:var(--warn)}
+.top{display:flex;align-items:center;gap:8px}
+.badge{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--offb);color:var(--mute);font-weight:700}
+[data-st=ok] .badge{background:var(--okb);color:var(--ok)}
+[data-st=bad] .badge{background:var(--badb);color:var(--bad)}
+[data-st=off] .badge{background:var(--off);color:var(--card)}
+[data-st=part] .badge{background:var(--warnb);color:var(--warn)}
+.ser{flex:1;display:flex;align-items:center;gap:5px;direction:ltr}
+.ser b{font-size:21px;color:var(--mute)}
+.off{flex:none;height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
+.off[aria-pressed=true]{background:var(--off);border-color:var(--off);color:var(--card)}
+.grid{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px}
+label{display:block;margin-bottom:3px;font-size:12px;color:var(--mute)}
+.dt{display:flex;align-items:center;gap:3px;direction:ltr}
+.dt input:first-child{flex:3}.dt input:last-child{flex:2}
+.dt i{font-style:normal;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{height:36px;padding:0 12px;border:1.5px dashed var(--acc);border-radius:18px;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:700;direction:ltr}
+#send{display:block;width:100%;height:66px;margin:24px 0 10px;border:0;border-radius:16px;background:var(--acc);color:var(--accI);font:inherit;font-size:23px;font-weight:800}
+.credit{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+#nx{position:fixed;left:12px;bottom:10px;z-index:9;height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--acc);color:var(--accI);font:inherit;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>דוח מצברים</h1><small id="date"></small></div>
+  <label class="veh">כלי מס' <input id="veh" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off"></label>
+  <button id="new">דוח חדש</button>
+</header>
+<main>
+  <div id="app"></div>
+  <button id="send">שליחת דו"ח</button>
+  <p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
+</main>
+<button id="nx" hidden>הבא ↓</button>
+<script>
+const $=id=>document.getElementById(id);
+const MON=["ינו'","פבר'","מרץ","אפר'","מאי","יוני","יולי","אוג'","ספט'","אוק'","נוב'","דצמ'"];
+const COMPS=[["תא מצברים ימין",4],["תא מצברים שמאל",4],["תא מצברים צריח",2],["מצברים תחתונים צריח",2]];
+const blank=()=>({s:"",a:"",b:"",c:"",v:"",off:false,n:""});
+const fresh=()=>({veh:"",comps:COMPS.map(c=>Array.from({length:c[1]},blank))});
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let S=LS("bat_draft"),P=LS("bat_presets")||{};
+if(!S||!Array.isArray(S.comps)||S.comps.length!==COMPS.length)S=fresh();
+const save=()=>LS("bat_draft",S);
+const d0=new Date();$("date").textContent=d0.getDate()+" "+MON[d0.getMonth()];
+
+const has=b=>b.s||b.a||b.b||b.c||b.v||b.off;
+function status(b){
+  if(b.off)return"לא נדלק";
+  const c=b.c!==""?+b.c:null,v=b.v!==""?parseFloat(b.v):null;
+  if(c===null&&v===null)return"";
+  if((c!==null&&c<=800)||(v!==null&&v<9.9))return"לא תקין";
+  if(c===null||v===null)return"חסר נתון";
+  return c<1000?"תקין חלקית":"תקין";
+}
+// Voltage: a typed "." (or ",") is always kept (a leading one becomes "0."); digits only -> the point is added automatically right after the 2nd digit (24 -> "24." then 24.3 / 24.38); a single digit stays as typed, so small values (2.4) need the point typed by hand
+function fmtV(raw,del){
+  raw=raw.replace(/[,٫]/g,".");
+  const i=raw.indexOf(".");
+  if(i>=0){const a=raw.slice(0,i).replace(/\D/g,"").slice(0,2);return (a||"0")+"."+raw.slice(i+1).replace(/\D/g,"").slice(0,2)}
+  const d=raw.replace(/\D/g,"").slice(0,4);
+  if(d.length<2||(del&&d.length==2))return d;
+  return d.slice(0,2)+"."+d.slice(2);
+}
+const presets=()=>Object.entries(P).filter(e=>e[1].c>=3).sort((x,y)=>y[1].t-x[1].t).slice(0,4).map(e=>e[0]);
+function countDate(b){
+  const v=b.a.length==4&&b.b.length==2?b.a+"-"+b.b:"";
+  if(v&&b.n!==v){b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};LS("bat_presets",P)}
+}
+
+const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"numeric"}" pattern="${d?"[0-9.,]*":"[0-9]*"}" enterkeyhint="next" maxlength="${m}" placeholder="${p}" value="${v}" autocomplete="off">`;
+const card=(b,ci,i)=>`<div class="card" data-c="${ci}" data-i="${i}"><div class="top"><span class="badge"></span><div class="ser"><b>W</b>${I("s",7,"מס' מצבר",b.s)}</div><button class="off" data-act="off" aria-pressed="false">לא נדלק</button></div>
+<div class="grid"><div><label>תאריך ייצור</label><div class="dt">${I("a",4,"0000",b.a)}<i>-</i>${I("b",2,"00",b.b)}</div></div><div><label>CCA</label>${I("c",4,"",b.c)}</div><div><label>Voltage</label>${I("v",5,"",b.v,1)}</div></div><div class="chips"></div></div>`;
+
+function render(){
+  $("app").innerHTML=COMPS.map((c,ci)=>`<h2>${c[0]}<span class="ctl"><button data-act="rem" data-c="${ci}" aria-label="הסר מצבר">−</button><button data-act="add" data-c="${ci}">+ מצבר</button></span></h2>`+S.comps[ci].map((b,i)=>card(b,ci,i)).join("")).join("");
+  all();
+}
+const bOf=cd=>S.comps[cd.dataset.c][cd.dataset.i];
+function all(){document.querySelectorAll(".card").forEach(cd=>upd(cd,bOf(cd)))}
+function upd(cd,b){
+  const k={"תקין":"ok","תקין חלקית":"part","לא תקין":"bad","לא נדלק":"off"}[status(b)]||"";
+  cd.dataset.st=k;
+  cd.querySelector(".badge").textContent={ok:"✓",part:"~",bad:"✕",off:"—"}[k]||+cd.dataset.i+1;
+  cd.querySelector(".off").setAttribute("aria-pressed",b.off);
+  cd.querySelectorAll("[data-k=c],[data-k=v]").forEach(x=>x.disabled=b.off);
+  const ch=cd.querySelector(".chips"),p=presets();
+  ch.innerHTML=p.map(x=>`<button data-act="pre" data-v="${x}">${x}</button>`).join("");
+  ch.hidden=!p.length||!!(b.a||b.b);
+}
+
+// Focus flow: jump to the next enabled box
+const inputs=()=>[...document.querySelectorAll("#veh,#app .f")].filter(x=>!x.disabled);
+function next(el){
+  const l=inputs(),n=l[l.indexOf(el)+1];
+  if(n){n.focus();n.select();n.scrollIntoView({block:"center",behavior:"smooth"})}
+  else{el.blur();$("send").scrollIntoView({block:"center",behavior:"smooth"})}
+}
+
+$("veh").value=S.veh||"";
+$("veh").addEventListener("input",e=>{const t=e.target;t.value=S.veh=t.value.replace(/\D/g,"");save();if(t.value.length==3)next(t)});
+
+$("app").addEventListener("input",e=>{
+  const t=e.target,k=t.dataset.k;if(!k)return;
+  const cd=t.closest(".card"),b=bOf(cd);
+  const val=k==="v"?fmtV(t.value,/^delete/.test(e.inputType||"")):t.value.replace(/\D/g,"");
+  t.value=b[k]=val;
+  if(k==="a"||k==="b"){countDate(b);all()}else upd(cd,b);
+  save();
+  if({s:val.length==7,a:val.length==4,b:val.length==2,c:val.length==4,v:/\.\d\d$/.test(val)}[k])next(t);
+});
+
+$("app").addEventListener("click",e=>{
+  const bt=e.target.closest("button");if(!bt)return;
+  const a=bt.dataset.act,cd=bt.closest(".card");
+  if(a==="add"||a==="rem"){
+    const ci=bt.dataset.c,L=S.comps[ci];
+    if(a==="add")L.push(blank());
+    else if(L.length&&(!has(L[L.length-1])||confirm("להסיר את המצבר האחרון?")))L.pop();
+    render();save();
+    if(a==="add"){const s=document.querySelectorAll('.card[data-c="'+ci+'"] [data-k=s]');const f=s[s.length-1];f.focus();f.scrollIntoView({block:"center"})}
+    return;
+  }
+  const b=bOf(cd);
+  if(a==="off"){
+    b.off=!b.off;upd(cd,b);save();
+    if(b.off){
+      const e0=[...cd.querySelectorAll("[data-k=s],[data-k=a],[data-k=b]")].find(x=>!x.value);
+      e0?e0.focus():next(cd.querySelector("[data-k=b]"));
+    }else cd.querySelector("[data-k=c]").focus();
+  }
+  if(a==="pre"){
+    const v=bt.dataset.v;b.a=v.slice(0,4);b.b=v.slice(5);
+    cd.querySelector("[data-k=a]").value=b.a;cd.querySelector("[data-k=b]").value=b.b;
+    countDate(b);all();save();next(cd.querySelector("[data-k=b]"));
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("#veh,.f")){e.preventDefault();next(e.target)}});
+
+// Floating "next" button above the keyboard (for CCA / voltage values with fewer digits)
+const nx=$("nx"),vv=window.visualViewport;
+function place(){nx.style.bottom=(Math.max(0,vv?innerHeight-vv.height-vv.offsetTop:0)+10)+"px"}
+if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place)}
+document.addEventListener("focusin",e=>{if(e.target.matches("#veh,.f")){nx.hidden=false;place()}});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!document.activeElement.matches("#veh,.f"))nx.hidden=true},150));
+nx.addEventListener("pointerdown",e=>e.preventDefault());
+nx.addEventListener("click",()=>next(document.activeElement));
+
+// Report: dashes, W prefix, "Voltage:" labels and status are added here
+function report(){
+  const n=(S.veh||"").padStart(3,"0");
+  const parts=[];
+  COMPS.forEach((c,ci)=>{
+    const bs=S.comps[ci].filter(has);
+    if(!bs.length){parts.push(c[0]+" -\nלא נבדק");return}
+    parts.push(c[0]+" -");
+    bs.forEach(b=>{
+      const l=[],s=status(b);
+      if(b.s)l.push("מצבר: W"+b.s);
+      if(b.a||b.b)l.push("תאריך ייצור: "+(b.a&&b.b?b.a+"-"+b.b:b.a||b.b));
+      if(!b.off){if(b.c)l.push("CCA: "+b.c);if(b.v)l.push("Voltage: "+b.v.replace(/\.$/,""))}
+      if(s)l.push("מצב: "+s);
+      parts.push(l.join("\n"));
+    });
+  });
+  return`דוח מצברים כלי מס' ${n}\n${$("date").textContent}\n\n`+parts.join("\n\n");
+}
+$("send").onclick=()=>{location.href="https://wa.me/?text="+encodeURIComponent(report())};
+$("new").onclick=()=>{
+  if(confirm("להתחיל דוח חדש? הנתונים הנוכחיים יימחקו.")){S=fresh();$("veh").value="";render();save();scrollTo({top:0,behavior:"smooth"})}
+};
+render();
+</script>
+</body>
+</html>
