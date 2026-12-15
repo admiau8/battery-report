@@ -51,19 +51,82 @@ label{display:block;margin-bottom:3px;font-size:12px;color:var(--mute)}
 #send{display:block;width:100%;height:66px;margin:24px 0 10px;border:0;border-radius:16px;background:var(--acc);color:var(--accI);font:inherit;font-size:23px;font-weight:800}
 .credit{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
 #nx{position:fixed;left:12px;bottom:10px;z-index:9;height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--acc);color:var(--accI);font:inherit;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+
+:root{--bl:#1a5fb4}
+@media(prefers-color-scheme:dark){:root{--bl:#8ab4ff}}
+.bar{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+.sw{height:32px;padding:0 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--mute);font:inherit;font-size:13px;font-weight:600}
+.big,.sendb{display:block;width:100%;border:0;border-radius:16px;background:var(--acc);color:var(--accI);font:inherit;font-weight:800}
+.big{height:92px;margin:0 0 14px;font-size:22px}
+.sendb{height:66px;margin:24px 0 10px;font-size:23px}
+.addv{display:block;width:100%;height:50px;border:1.5px dashed var(--acc);border-radius:12px;background:none;color:var(--acc);font:inherit;font-size:17px;font-weight:700}
+.msg{margin:40px 8px;text-align:center;font-size:20px;font-weight:700;color:var(--acc)}
+#ex .veh input{width:130px}
+.tx{direction:rtl;text-align:right;padding:0 10px;font-size:17px}
+.vn{flex:none;width:90px;direction:ltr;text-align:center;font-size:19px}
+.vn+.off{margin-inline-start:auto}
+.seg{display:flex;border:1.5px solid var(--acc);border-radius:12px;overflow:hidden;margin:6px 0 10px}
+.seg button{flex:1;height:44px;border:0;background:none;color:var(--acc);font:inherit;font-size:17px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accI)}
+#cop{margin:8px 0}#cop:empty{display:none}#cop button{direction:rtl}
+.xc{display:grid;gap:4px;padding:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;scroll-margin-top:84px}
+.xc.col{padding:14px 12px;font-size:19px;font-weight:700}
+.xc.col .top{justify-content:space-between}
+.sh{margin:14px 2px 2px;font-size:16px;color:var(--acc)}
+.ck{padding:8px 0;border-top:1px solid var(--line)}
+.vb{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font-size:19px;font-weight:800}
+.vb[aria-pressed=true]{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.nm{flex:1;font-size:16px}
+.xb{flex:none;height:36px;padding:0 10px;border:1.5px solid var(--bad);border-radius:9px;background:none;color:var(--bad);font:inherit;font-size:14px;font-weight:700}
+.xb[aria-pressed=true]{background:var(--bad);color:var(--card)}
+.nt{margin-inline-start:44px;font-size:12px;color:var(--mute)}
+.fp{display:grid;gap:8px;margin-top:8px}
+.pcs{display:flex;flex-wrap:wrap;gap:6px}
+.pc{--c:var(--bl);height:36px;padding:0 12px;border:1.5px solid var(--c);border-radius:18px;background:none;color:var(--c);font:inherit;font-size:15px;font-weight:700}
+.pc.u{--c:var(--ok)}
+.pc[aria-pressed=true]{background:var(--c);color:var(--card)}
+.nt.rd{margin-inline-start:0;color:var(--bad);font-weight:700}
 </style>
 </head>
 <body>
-<header>
+<header id="bh" hidden>
   <div><h1>דוח מצברים</h1><small id="date"></small></div>
   <label class="veh">כלי מס' <input id="veh" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off"></label>
   <button id="new">דוח חדש</button>
 </header>
-<main>
+<main id="bm" hidden>
+  <div class="bar"><button class="sw" data-go>מעבר לבחינות כלים</button></div>
   <div id="app"></div>
   <button id="send">שליחת דו"ח</button>
   <p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
 </main>
+<section id="lnc" hidden>
+<header><h1>בחירת יישומון:</h1></header>
+<main>
+<button class="big" data-app="bat">דו"ח מצברים</button>
+<button class="big" data-app="ext">בחינה חיצונית</button>
+<button class="big" data-app="wk">בחינה שבועית/בחינה דו שבועית</button>
+<button class="big" data-app="mon">בחינה חודשית</button>
+</main>
+</section>
+<section id="ex" hidden>
+<header><div><h1 id="xt"></h1><small id="xd"></small></div><label class="veh">פלוגה <input id="co" class="tx" enterkeyhint="done" autocomplete="off"></label></header>
+<main>
+<div class="bar"><button class="sw" data-go>מעבר לדו"ח מצברים</button><button class="sw" id="xnew">בחינה חדשה</button></div>
+<div class="seg" id="seg"><button data-m="w">שבועית</button><button data-m="b">דו שבועית</button></div>
+<div class="chips" id="cop"></div>
+<div id="xl"></div>
+<button class="addv" id="xadd">+ הוספת כלי</button>
+<button class="sendb" id="xsend">שמירת בחינה</button>
+</main>
+</section>
+<section id="mo" hidden>
+<header><h1>בחינה חודשית</h1></header>
+<main>
+<div class="bar"><button class="sw" data-go>מעבר לדו"ח מצברים</button></div>
+<p class="msg">בחינה זו אינה נתמכת עדיין, המתינו בסבלנות!</p>
+</main>
+</section>
 <button id="nx" hidden>הבא ↓</button>
 <script>
 const $=id=>document.getElementById(id);
@@ -203,6 +266,160 @@ $("new").onclick=()=>{
   if(confirm("להתחיל דוח חדש? הנתונים הנוכחיים יימחקו.")){S=fresh();$("veh").value="";render();save();scrollTo({top:0,behavior:"smooth"})}
 };
 render();
+</script>
+<script>
+(()=>{
+const g=id=>document.getElementById(id);
+const ST=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const M=["ינו'","פבר'","מרץ","אפר'","מאי","יוני","יולי","אוג'","ספט'","אוק'","נוב'","דצמ'"];
+const dstr=()=>{const d=new Date();return d.getDate()+" "+M[d.getMonth()]};
+// [name, 1 = also in external exam, notes, system fault presets, section title that starts here, stable id used for saved data]
+// (ids 0-22 are the old positions, so in-progress exams saved earlier stay valid; new checks get new ids)
+const E2=["לחצן לא יציב","רתמה לא מהודקת"];
+const C=[
+["פנסים אחוריים לא זזים",1,["אם צריך לחזק ממאחור"],["זזים"],"",0],
+["קטבים לא זזים",1,["אם זזים להדק"],["זזים"],"",1],
+["קטבים תקינים - הצדדים שרשום עליהם P ו- + לא נוגעים",1,[],["נוגעים"],"",2],
+["גומי קטבים לא קרוע",1,[],["קרוע"],"",3],
+["\"פטמות\" מצברים בולטות",1,[],["לא בולטות"],"",4],
+["גשרים ומקלות סבא יציבים",1,[],["לא יציבים"],"",5],
+["מאוורר תקין",0,[],["לא תקין"],"",6],
+["24 בצריח נותן אור צהוב בודד",0,[],["לא נותן אור צהוב בודד"],"",7],
+["2 תאורות פנים בצריח + תאורת תותחן",0,[],["תאורה לא תקינה"],"",8],
+["4 גלאים בצריח יציבים במקום",0,[],["גלאי לא יציב"],"",9],
+["רתמות של גלאים מחוברות עד הסוף",0,[],["רתמה לא מחוברת"],"",10],
+["לחצן חירום בצריח יציב ורתמה מהודקת",0,[],E2,"",11],
+["בתולות שלמות",0,[],["לא שלמות"],"",12],
+["מאוורר תותחן",0,[],["לא תקין"],"",13],
+["תאורת תותחן",0,[],["לא תקינה"],"",14],
+["יש מגן מחשב ממסרת",0,[],["אין מגן"],"",15],
+["גלאי מתחת לתותח יציב ורתמה מהודקת",0,[],["גלאי לא יציב","רתמה לא מהודקת"],"",16],
+["לחצן חירום בצריח יציב ורתמה מהודקת",0,[],E2,"תא נהג:",17],
+["תאורת בלם תקינה",1,["להדליק 24 תובה ולהגביר בהירות יתוש","להדליק אורות: בלם יום / מאופל / בהיר - לנהיגה","לבלום חזק"],["לא תקינה"],"",18],
+["תאורה קדמית ואחורית",1,[],["תאורה קדמית לא תקינה","תאורה אחורית לא תקינה"],"",23],
+["מצלמה אחורית",0,["בחירת חוזי ביתוש"],["לא תקינה"],"",19],
+["מאוורר נהג",0,[],["לא תקין"],"",20],
+["תאורת נהג",0,[],["לא תקינה"],"",21],
+["לחצן חירום נהג יציב ורתמה מהודקת",0,[],E2,"",22]
+];
+// Red notes shown at the top of every vehicle: [text, 1 = also in external exam]
+const TOP=[["אם אין אף אחד בכלי ו- 24 דולק לבקש מספר אישי של מפקד טנק ולדווח למנהל עבודה",1]];
+const bv=()=>({n:"",d:{},f:{}});
+const fresh=()=>({m:"w",co:"",o:0,v:[bv()]});
+const has=v=>v.n||Object.keys(v.d).length||Object.keys(v.f).length;
+let app,S,CO=ST("ex_co"),UF=ST("ex_uf");
+if(!Array.isArray(CO))CO=[];if(!UF||typeof UF!=="object")UF={};
+const SK=()=>app==="ext"?"ex_e":"ex_w";
+const save=()=>ST(SK(),S);
+const title=()=>app==="ext"?"בחינה חיצונית":S.m==="b"?"בחינה דו שבועית":"בחינה שבועית";
+const xl=g("xl"),co=g("co"),cop=g("cop");
+
+function rows(v){
+  let sec="",shown="",o="";
+  C.forEach(c=>{
+    const i=c[5];
+    if(c[4])sec=c[4];
+    if(app==="ext"&&!c[1])return;
+    if(sec!==shown){shown=sec;o+=`<h3 class="sh">${sec}</h3>`}
+    const f=v.f[i];let p="";
+    if(f){
+      const L=[...c[3].map(t=>[t,"s"]),...(UF[c[0]]||[]).map(t=>[t,"u"])];
+      p=`<div class="fp"><input class="tx" data-a="t" placeholder="תיאור התקלה" autocomplete="off" value="${esc(f.t)}"><div class="pcs">${L.map(([t,k])=>{const on=f.p.includes(t);return`<button class="pc ${k}" data-a="p" data-t="${esc(t)}" aria-pressed="${on}">${on?"✓ ":""}${esc(t)}</button>`}).join("")}</div></div>`;
+    }
+    o+=`<div class="ck" data-k="${i}"><div class="top"><button class="vb" data-a="d" aria-pressed="${!!v.d[i]}">✓</button><span class="nm">${esc(c[0])}</span><button class="xb" data-a="x" aria-pressed="${!!f}">✕ תקלה</button></div>${c[2].map(n=>`<div class="nt">${esc(n)}</div>`).join("")}${p}</div>`;
+  });
+  return o;
+}
+const full=(v,i)=>`<div class="xc" data-i="${i}"><div class="top"><span>כלי מספר</span><input class="tx vn" data-a="n" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off" value="${esc(v.n)}"><button class="off" data-a="rm">הסר כלי</button></div>${TOP.filter(n=>app!=="ext"||n[1]).map(n=>`<div class="nt rd">${esc(n[0])}</div>`).join("")}${rows(v)}</div>`;
+const drawCo=()=>{cop.innerHTML=CO.map(x=>`<button data-co="${esc(x)}">${esc(x)}</button>`).join("")};
+function draw(){
+  g("xt").textContent=title();
+  g("seg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.m));
+  xl.innerHTML=S.v.map((v,i)=>i===S.o?full(v,i):`<div class="xc col" data-a="exp" data-i="${i}"><div class="top"><span>כלי ${esc(v.n)||"—"}</span><span>▾</span></div></div>`).join("");
+}
+function openX(a){
+  app=a;S=ST(SK());
+  if(!S||!Array.isArray(S.v)||!S.v.length)S=fresh();
+  S.o=Math.min(S.o||0,S.v.length-1);S.m=S.m==="b"?"b":"w";S.co=S.co||"";
+  g("seg").hidden=a==="ext";co.value=S.co;g("xd").textContent=dstr();drawCo();draw();
+}
+function addCo(s){s=(s||"").trim();if(!s)return;CO=[s,...CO.filter(x=>x!==s)].slice(0,6);ST("ex_co",CO)}
+
+g("seg").onclick=e=>{const b=e.target.closest("[data-m]");if(b){S.m=b.dataset.m;save();draw()}};
+co.addEventListener("input",()=>{S.co=co.value;save()});
+co.addEventListener("change",()=>{addCo(co.value);setTimeout(drawCo,300)});
+co.addEventListener("keydown",e=>{if(e.key==="Enter")co.blur()});
+cop.addEventListener("pointerdown",e=>e.preventDefault());
+cop.addEventListener("click",e=>{const b=e.target.closest("[data-co]");if(!b)return;co.value=S.co=b.dataset.co;addCo(S.co);drawCo();co.blur();save()});
+
+xl.addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const a=b.dataset.a;if(a==="n"||a==="t")return;
+  const i=+b.closest(".xc").dataset.i,v=S.v[i],ck=b.closest(".ck"),k=ck&&ck.dataset.k;
+  if(a==="exp")S.o=i;
+  else if(a==="rm"){if(has(v)&&!confirm("להסיר את הכלי?"))return;S.v.splice(i,1);if(!S.v.length)S.v.push(bv());S.o=Math.min(i,S.v.length-1)}
+  else if(a==="d"){v.d[k]?delete v.d[k]:v.d[k]=1}
+  else if(a==="x"){v.f[k]?delete v.f[k]:v.f[k]={t:"",p:[]}}
+  else if(a==="p"){const p=v.f[k].p,t=b.dataset.t,j=p.indexOf(t);j<0?p.push(t):p.splice(j,1)}
+  save();draw();
+  if(a==="exp"||a==="rm")xl.children[S.o].scrollIntoView({behavior:"smooth",block:"start"});
+});
+xl.addEventListener("input",e=>{
+  const t=e.target,a=t.dataset.a;if(a!=="n"&&a!=="t")return;
+  const v=S.v[+t.closest(".xc").dataset.i];
+  if(a==="n"){t.value=v.n=t.value.replace(/\D/g,"").slice(0,3);if(v.n.length===3)t.blur()}
+  else v.f[t.closest(".ck").dataset.k].t=t.value;
+  save();
+});
+xl.addEventListener("change",e=>{
+  const t=e.target;if(t.dataset.a!=="t")return;
+  const n=C.find(c=>String(c[5])===t.closest(".ck").dataset.k),s=t.value.trim();
+  if(!s||n[3].includes(s))return;
+  UF[n[0]]=[s,...(UF[n[0]]||[]).filter(x=>x!==s)].slice(0,4);ST("ex_uf",UF);
+});
+g("xadd").onclick=()=>{
+  S.v.push(bv());S.o=S.v.length-1;save();draw();
+  const n=xl.querySelector(".vn");if(n){n.focus();n.scrollIntoView({block:"center"})}
+};
+g("xnew").onclick=()=>{
+  if(!confirm("להתחיל בחינה חדשה? הנתונים הנוכחיים יימחקו."))return;
+  const c=S.co,m=S.m;S=fresh();S.co=c;S.m=m;save();draw();scrollTo({top:0,behavior:"smooth"});
+};
+function report(){
+  const out=[];
+  S.v.forEach(v=>{
+    if(!has(v))return;
+    const L=[];
+    C.forEach(c=>{
+      const f=v.f[c[5]];if(!f||(app==="ext"&&!c[1]))return;
+      const x=[...new Set([...f.p,f.t.trim()].filter(Boolean))];
+      if(x.length)L.push("• "+c[0]+" - "+x.join(", "));
+    });
+    out.push((v.n?"כלי מס' "+v.n.padStart(3,"0"):"כלי ללא מספר")+" -\n"+(L.join("\n")||"ללא תקלות"));
+  });
+  const k=S.co.trim();
+  return title()+(k?" פלוגה "+k:"")+"\n"+dstr()+"\n\n"+out.join("\n\n");
+}
+g("xsend").onclick=()=>{addCo(S.co);location.href="https://wa.me/?text="+encodeURIComponent(report())};
+
+// Launcher / router: the chosen app is remembered and opens on every load
+const ids=["bh","bm","lnc","ex","mo"],MAP={bat:["bh","bm"],wk:["ex"],ext:["ex"],mon:["mo"],lnc:["lnc"]};
+function show(v){
+  ids.forEach(i=>g(i).hidden=!MAP[v].includes(i));
+  g("nx").hidden=true;
+  if(v==="wk"||v==="ext")openX(v);
+  scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-go],[data-app]");if(!b)return;
+  if(b.dataset.app===undefined){show("lnc");return}
+  const a=b.dataset.app;if(a!=="mon")ST("app_sel",a);
+  show(a);
+});
+const sel=ST("app_sel");
+show(["bat","wk","ext"].includes(sel)?sel:"lnc");
+})();
 </script>
 </body>
 </html>
