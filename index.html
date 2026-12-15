@@ -281,6 +281,8 @@ const dstr=()=>{const d=new Date();return d.getDate()+" "+M[d.getMonth()]};
 // (ids 0-22 are the old positions, so in-progress exams saved earlier stay valid; new checks get new ids)
 const E2=["לחצן לא יציב","רתמה לא מהודקת"];
 const C=[
+["תקלות ביתוש: ",0,["בדוק אם יש תקלות ביתוש"],[],"",24],
+["מפנ\"ג",0,[],["לא תקין"],"",25],
 ["פנסים אחוריים לא זזים",1,["אם צריך לחזק ממאחור"],["זזים"],"",0],
 ["קטבים לא זזים",1,["אם זזים להדק"],["זזים"],"",1],
 ["קטבים - הצדדים שרשום עליהם P ו- + לא נוגעים",1,[],["נוגעים"],"",2],
@@ -396,7 +398,10 @@ function report(){
     C.forEach(c=>{
       const f=v.f[c[5]];if(!f||(app==="ext"&&!c[1]))return;
       const x=[...new Set([...f.p,f.t.trim()].filter(Boolean))];
-      if(x.length)L.push("• "+c[0]+" - "+x.join(", "));
+      if(x.length){
+        const sep=/:\s*$/.test(c[0])?"":" - ";
+        L.push("• "+c[0].trim()+sep+x.join(", "));
+      }
     });
     out.push((v.n?"כלי מס' "+v.n.padStart(3,"0"):"כלי ללא מספר")+" -\n"+(L.join("\n")||"ללא תקלות"));
   });
