@@ -50,6 +50,9 @@ label{display:block;margin-bottom:3px;font-size:12px;color:var(--mute)}
 .chips button{height:36px;padding:0 12px;border:1.5px dashed var(--acc);border-radius:18px;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:700;direction:ltr}
 #send{display:block;width:100%;height:66px;margin:24px 0 10px;border:0;border-radius:16px;background:var(--acc);color:var(--accI);font:inherit;font-size:23px;font-weight:800}
 .credit{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+.set-wrap{display:flex;justify-content:center;margin:14px 0 4px}
+.set-btn{height:36px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font:inherit;font-size:14px;font-weight:700}
+.reset-btn{display:block;width:100%;height:60px;margin:24px 0 10px;border:0;border-radius:16px;background:var(--bad);color:#fff;font:inherit;font-size:20px;font-weight:800}
 #nx{position:fixed;left:12px;bottom:10px;z-index:9;height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--acc);color:var(--accI);font:inherit;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 
 :root{--bl:#1a5fb4}
@@ -89,6 +92,7 @@ textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:non
 .nt.rd{margin-inline-start:0;color:var(--bad);font-weight:700}
 #bh #new{margin-inline-start:auto}
 #dup{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:12px;right:12px;z-index:60;padding:12px 14px;border-radius:12px;background:#c62828;color:#fff;font-size:16px;font-weight:800;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+.card.hl{outline:3px solid #c62828;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -110,6 +114,15 @@ textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:non
 <button class="big" data-app="ext">בחינה חיצונית</button>
 <button class="big" data-app="wk">בחינה שבועית/בחינה דו שבועית</button>
 <button class="big" data-app="mon">בחינה חודשית</button>
+<div class="set-wrap"><button class="set-btn" data-app="set">הגדרות</button></div>
+<p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
+</main>
+</section>
+<section id="set" hidden>
+<header><h1>הגדרות</h1></header>
+<main>
+<div class="bar"><button class="sw" data-go>חזרה לבחירת יישומון</button></div>
+<button class="reset-btn" id="reset-app">איפוס התוכנה</button>
 <p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
 </main>
 </section>
@@ -175,14 +188,16 @@ function countDate(b){
   const v=b.a.length==4&&b.b.length==2?b.a+"-"+b.b:"";
   if(v&&b.n!==v){b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};LS("bat_presets",P)}
 }
+// Normalize battery serial number (digits only, remove leading zeros)
+const normS=s=>String(s||"").replace(/\D/g,"").replace(/^0+(?=\d)/,"");
 
 const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"numeric"}" pattern="${d?"[0-9.,]*":"[0-9]*"}" enterkeyhint="next" maxlength="${m}" placeholder="${p}" value="${v}" autocomplete="off">`;
-const card=(b,ci,i)=>`<div class="card" data-c="${ci}" data-i="${i}"><div class="top"><span class="badge"></span><div class="ser"><b>W</b>${I("s",7,"מס' מצבר",b.s)}</div><button class="off" data-act="off" aria-pressed="false">לא נדלק</button></div>
+const card=(b,ci,i,vi=S.o)=>`<div class="card" data-vi="${vi}" data-c="${ci}" data-i="${i}"><div class="top"><span class="badge"></span><div class="ser"><b>W</b>${I("s",7,"מס' מצבר",b.s)}</div><button class="off" data-act="off" aria-pressed="false">לא נדלק</button></div>
 <div class="grid"><div><label>תאריך ייצור</label><div class="dt">${I("a",4,"0000",b.a)}<i>-</i>${I("b",2,"00",b.b)}</div></div><div><label>CCA</label>${I("c",4,"",b.c)}</div><div><label>Voltage</label>${I("v",5,"",b.v,1)}</div></div><div class="chips"></div></div>`;
 
-const full=v=>`<div class="xc"><div class="top"><span>כלי מספר</span><input class="tx vn f" data-a="vn" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3" placeholder="000" autocomplete="off" value="${v.n}"><button class="off" data-act="vrm">הסר כלי</button></div>`+COMPS.map((c,ci)=>`<h2>${c[0]}<span class="ctl"><button data-act="rem" data-c="${ci}" aria-label="הסר מצבר">−</button><button data-act="add" data-c="${ci}">+ מצבר</button></span></h2>`+v.comps[ci].map((b,i)=>card(b,ci,i)).join("")).join("")+`</div>`;
+const full=(v,vi=S.o)=>`<div class="xc"><div class="top"><span>כלי מספר</span><input class="tx vn f" data-a="vn" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3" placeholder="000" autocomplete="off" value="${v.n}"><button class="off" data-act="vrm">הסר כלי</button></div>`+COMPS.map((c,ci)=>`<h2>${c[0]}<span class="ctl"><button data-act="rem" data-c="${ci}" aria-label="הסר מצבר">−</button><button data-act="add" data-c="${ci}">+ מצבר</button></span></h2>`+v.comps[ci].map((b,i)=>card(b,ci,i,vi)).join("")).join("")+`</div>`;
 function render(){
-  $("app").innerHTML=S.vs.map((v,vi)=>vi===S.o?full(v):`<div class="xc col" data-act="exp" data-vi="${vi}"><div class="top"><span>כלי ${v.n||"—"}</span><span>▾</span></div></div>`).join("");
+  $("app").innerHTML=S.vs.map((v,vi)=>vi===S.o?full(v,vi):`<div class="xc col" data-act="exp" data-vi="${vi}"><div class="top"><span>כלי ${v.n||"—"}</span><span>▾</span></div></div>`).join("");
   all();
 }
 const bOf=cd=>cur().comps[cd.dataset.c][cd.dataset.i];
@@ -219,7 +234,31 @@ function chkDup(){
   $("app").children[j].scrollIntoView({behavior:"smooth",block:"start"});
   return true;
 }
-$("app").addEventListener("change",e=>{if(e.target.dataset.a==="vn"&&e.target.isConnected)chkDup()});
+// Duplicate battery serial (within the same vehicle only): red message for 5 seconds, duplicate serial is cleared, existing battery is outlined in red
+function dupBat(cd,b){
+  const target=normS(b.s);
+  if(!target)return false;
+  const v0=S.o,v=cur(),c0=+cd.dataset.c,i0=+cd.dataset.i;let hit=null;
+  v.comps.forEach((L,ci)=>L.forEach((x,i)=>{
+    if(!hit&&normS(x.s)===target&&!(ci===c0&&i===i0))hit=[ci,i];
+  }));
+  if(!hit)return false;
+  const shown="W"+b.s,[ci,i]=hit;
+  b.s="";save();render();
+  bToast("מצבר "+shown+" כבר רשום בכלי זה ("+COMPS[ci][0]+", מצבר "+(i+1)+") – הועברת למצבר הקיים");
+  const el=document.querySelector(`.card[data-vi="${v0}"][data-c="${ci}"][data-i="${i}"]`);
+  if(el){
+    el.classList.add("hl");
+    setTimeout(()=>el.classList.remove("hl"),5000);
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  return true;
+}
+$("app").addEventListener("change",e=>{
+  const t=e.target;if(!t.isConnected)return;
+  if(t.dataset.a==="vn")chkDup();
+  else if(t.dataset.k==="s"){const cd=t.closest(".card");dupBat(cd,bOf(cd))}
+});
 $("app").addEventListener("input",e=>{
   const t=e.target;
   if(t.dataset.a==="vn"){t.value=cur().n=t.value.replace(/\D/g,"").slice(0,3);save();if(t.value.length==3&&!chkDup())next(t);return}
@@ -229,6 +268,7 @@ $("app").addEventListener("input",e=>{
   t.value=b[k]=val;
   if(k==="a"||k==="b"){countDate(b);all()}else upd(cd,b);
   save();
+  if(k==="s"&&val.length==7&&dupBat(cd,b))return;
   if({s:val.length==7,a:val.length==4,b:val.length==2,c:val.length==4,v:/\.\d\d$/.test(val)}[k])next(t);
 });
 
@@ -295,7 +335,62 @@ function repV(v){
 }
 // One report per vehicle that has data (or the first vehicle if none has), separated by a line
 function report(){let L=S.vs.filter(vhas);if(!L.length)L=[S.vs[0]];return L.map(repV).join("\n\n――――――――――\n\n")}
-$("send").onclick=()=>{location.href="https://wa.me/?text="+encodeURIComponent(report())};
+// Validate no duplicate vehicles or duplicate batteries within the same vehicle before sending
+function checkBeforeSend(){
+  const seenVeh={};
+  for(let vi=0;vi<S.vs.length;vi++){
+    const v=S.vs[vi];
+    if(v.n){
+      const vn=v.n.padStart(3,"0");
+      if(seenVeh[vn]!==undefined){
+        S.o=seenVeh[vn];save();render();
+        bToast("שליחה נחסמה: כלי מס' "+vn+" מופיע פעמיים");
+        $("app").children[S.o].scrollIntoView({behavior:"smooth",block:"start"});
+        return false;
+      }
+      seenVeh[vn]=vi;
+    }
+    const seenBat={};
+    for(let ci=0;ci<v.comps.length;ci++){
+      const L=v.comps[ci];
+      for(let i=0;i<L.length;i++){
+        const raw=L[i].s,ns=normS(raw);
+        if(!ns)continue;
+        if(seenBat[ns]){
+          S.o=vi;save();render();
+          bToast("שליחה נחסמה: מצבר W"+raw+" רשום פעמיים בכלי "+(v.n?v.n.padStart(3,"0"):"ללא מספר"));
+          const el=document.querySelector(`.card[data-vi="${vi}"][data-c="${ci}"][data-i="${i}"]`);
+          if(el){el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),5000);el.scrollIntoView({behavior:"smooth",block:"center"})}
+          return false;
+        }
+        seenBat[ns]=true;
+      }
+    }
+  }
+  return true;
+}
+function sendWA(text){
+  const url="https://wa.me/?text="+encodeURIComponent(text);
+  // Safe URL limit for browsers/WhatsApp deep links (Hebrew characters expand ~3-6x in URL encoding)
+  if(url.length<=4000){location.href=url;return}
+  const done=()=>{
+    bToast("הדוח ארוך מאוד – הועתק ללוח! פותח ווטסאפ להדבקה.");
+    setTimeout(()=>{location.href="https://wa.me/"},700);
+  };
+  const fallback=()=>{
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);
+    if(ok)done();
+    else bToast("הדוח ארוך מדי לקישור ווטסאפ והעתקה אוטומטית נכשלה");
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  }else fallback();
+}
+$("send").onclick=()=>{if(!checkBeforeSend())return;sendWA(report())};
 $("badd").onclick=()=>{
   S.vs.push(bv());S.o=S.vs.length-1;save();render();
   const n=document.querySelector("#app .vn");if(n){n.focus();n.scrollIntoView({block:"center"})}
@@ -458,10 +553,30 @@ function report(){
   const k=S.co.trim();
   return title()+(k?" פלוגה "+k:"")+"\n"+dstr()+"\n\n"+out.join("\n\n");
 }
-g("xsend").onclick=()=>{addCo(S.co);location.href="https://wa.me/?text="+encodeURIComponent(report())};
+g("xsend").onclick=()=>{
+  addCo(S.co);
+  const text=report(),url="https://wa.me/?text="+encodeURIComponent(text);
+  if(url.length<=4000){location.href=url;return}
+  const done=()=>{
+    xToast("הבחינה ארוכה מאוד – הועתקה ללוח! פותח ווטסאפ להדבקה.");
+    setTimeout(()=>{location.href="https://wa.me/"},700);
+  };
+  const fallback=()=>{
+    const ta=document.createElement("textarea");
+    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.focus();ta.select();
+    let ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    document.body.removeChild(ta);
+    if(ok)done();
+    else xToast("הבחינה ארוכה מדי לקישור ווטסאפ והעתקה אוטומטית נכשלה");
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  }else fallback();
+};
 
 // Launcher / router: the chosen app is remembered and opens on every load
-const ids=["bh","bm","lnc","ex","mo"],MAP={bat:["bh","bm"],wk:["ex"],ext:["ex"],mon:["mo"],lnc:["lnc"]};
+const ids=["bh","bm","lnc","ex","mo","set"],MAP={bat:["bh","bm"],wk:["ex"],ext:["ex"],mon:["mo"],lnc:["lnc"],set:["set"]};
 function show(v){
   ids.forEach(i=>g(i).hidden=!MAP[v].includes(i));
   g("nx").hidden=true;
@@ -471,11 +586,37 @@ function show(v){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-go],[data-app]");if(!b)return;
   if(b.dataset.app===undefined){show("lnc");return}
-  const a=b.dataset.app;if(a!=="mon")ST("app_sel",a);
+  const a=b.dataset.app;if(a!=="mon"&&a!=="set")ST("app_sel",a);
   show(a);
 });
+const rb=g("reset-app");
+if(rb)rb.onclick=()=>{
+  if(!confirm("לאפס את התוכנה? כל הנתונים, הטיוטות וההגדרות יימחקו."))return;
+  try{localStorage.clear()}catch(e){}
+  try{sessionStorage.clear()}catch(e){}
+  location.reload();
+};
 const sel=ST("app_sel");
 show(["bat","wk","ext"].includes(sel)?sel:"lnc");
+})();
+</script>
+<script>
+// Keep-awake: while the page is visible the screen stays on; after 10 minutes without use the lock is released
+// and the phone's normal screen timeout applies again. Any touch / typing / scroll, or the screen turning
+// on again, takes the lock again and restarts the 10 minutes. (Browsers cannot change screen brightness.)
+(()=>{
+const T=10*60*1000;let lock=null,tm,last=0;
+function release(){clearTimeout(tm);if(lock){lock.release().catch(()=>{});lock=null}}
+async function hold(){
+  clearTimeout(tm);tm=setTimeout(release,T);
+  if(lock||document.hidden||!navigator.wakeLock)return;
+  try{const l=await navigator.wakeLock.request("screen");lock=l;l.addEventListener("release",()=>{if(lock===l)lock=null})}catch(e){lock=null}
+}
+const act=()=>{const n=Date.now();if(lock&&n-last<5000)return;last=n;hold()};
+["pointerdown","touchstart","keydown","input","scroll"].forEach(t=>addEventListener(t,act,{passive:true,capture:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)hold()});
+addEventListener("pageshow",hold);
+hold();
 })();
 </script>
 </body>
