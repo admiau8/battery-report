@@ -87,17 +87,19 @@ textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:non
 .pc.u{--c:var(--ok)}
 .pc[aria-pressed=true]{background:var(--c);color:var(--card)}
 .nt.rd{margin-inline-start:0;color:var(--bad);font-weight:700}
+#bh #new{margin-inline-start:auto}
+#dup{position:fixed;top:calc(env(safe-area-inset-top) + 64px);left:12px;right:12px;z-index:60;padding:12px 14px;border-radius:12px;background:#c62828;color:#fff;font-size:16px;font-weight:800;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
 <header id="bh" hidden>
   <div><h1>דוח מצברים</h1><small id="date"></small></div>
-  <label class="veh">כלי מס' <input id="veh" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="000" autocomplete="off"></label>
   <button id="new">דוח חדש</button>
 </header>
 <main id="bm" hidden>
   <div class="bar"><button class="sw" data-go>מעבר לבחינות כלים</button></div>
   <div id="app"></div>
+  <button class="addv" id="badd">+ הוספת כלי</button>
   <button id="send">שליחת דו"ח</button>
   <p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
 </main>
@@ -132,16 +134,22 @@ textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:non
 </main>
 </section>
 <button id="nx" hidden>הבא ↓</button>
+<div id="dup" hidden></div>
 <script>
 const $=id=>document.getElementById(id);
 const MON=["ינו'","פבר'","מרץ","אפר'","מאי","יוני","יולי","אוג'","ספט'","אוק'","נוב'","דצמ'"];
 const COMPS=[["תא מצברים ימין",4],["תא מצברים שמאל",4],["תא מצברים צריח",2],["מצברים תחתונים צריח",2]];
 const blank=()=>({s:"",a:"",b:"",c:"",v:"",off:false,n:""});
-const fresh=()=>({veh:"",comps:COMPS.map(c=>Array.from({length:c[1]},blank))});
+const bv=()=>({n:"",comps:COMPS.map(c=>Array.from({length:c[1]},blank))});
+const fresh=()=>({vs:[bv()],o:0});
 const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 let S=LS("bat_draft"),P=LS("bat_presets")||{};
-if(!S||!Array.isArray(S.comps)||S.comps.length!==COMPS.length)S=fresh();
+if(S&&Array.isArray(S.comps))S={vs:[{n:S.veh||"",comps:S.comps}],o:0}; // old single-vehicle draft
+if(!S||!Array.isArray(S.vs)||!S.vs.length||S.vs.some(v=>!v||!Array.isArray(v.comps)||v.comps.length!==COMPS.length))S=fresh();
+S.o=Math.min(S.o||0,S.vs.length-1);
 const save=()=>LS("bat_draft",S);
+const cur=()=>S.vs[S.o];
+const vhas=v=>v.n||v.comps.some(c=>c.some(has));
 const d0=new Date();$("date").textContent=d0.getDate()+" "+MON[d0.getMonth()];
 
 const has=b=>b.s||b.a||b.b||b.c||b.v||b.off;
@@ -162,7 +170,7 @@ function fmtV(raw,del){
   if(d.length<2||(del&&d.length==2))return d;
   return d.slice(0,2)+"."+d.slice(2);
 }
-const presets=()=>Object.entries(P).filter(e=>e[1].c>=3).sort((x,y)=>y[1].t-x[1].t).slice(0,4).map(e=>e[0]);
+const presets=()=>Object.entries(P).filter(e=>e[1].c>=3).sort((x,y)=>y[1].t-x[1].t).slice(0,6).map(e=>e[0]);
 function countDate(b){
   const v=b.a.length==4&&b.b.length==2?b.a+"-"+b.b:"";
   if(v&&b.n!==v){b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};LS("bat_presets",P)}
@@ -172,11 +180,12 @@ const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"n
 const card=(b,ci,i)=>`<div class="card" data-c="${ci}" data-i="${i}"><div class="top"><span class="badge"></span><div class="ser"><b>W</b>${I("s",7,"מס' מצבר",b.s)}</div><button class="off" data-act="off" aria-pressed="false">לא נדלק</button></div>
 <div class="grid"><div><label>תאריך ייצור</label><div class="dt">${I("a",4,"0000",b.a)}<i>-</i>${I("b",2,"00",b.b)}</div></div><div><label>CCA</label>${I("c",4,"",b.c)}</div><div><label>Voltage</label>${I("v",5,"",b.v,1)}</div></div><div class="chips"></div></div>`;
 
+const full=v=>`<div class="xc"><div class="top"><span>כלי מספר</span><input class="tx vn f" data-a="vn" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3" placeholder="000" autocomplete="off" value="${v.n}"><button class="off" data-act="vrm">הסר כלי</button></div>`+COMPS.map((c,ci)=>`<h2>${c[0]}<span class="ctl"><button data-act="rem" data-c="${ci}" aria-label="הסר מצבר">−</button><button data-act="add" data-c="${ci}">+ מצבר</button></span></h2>`+v.comps[ci].map((b,i)=>card(b,ci,i)).join("")).join("")+`</div>`;
 function render(){
-  $("app").innerHTML=COMPS.map((c,ci)=>`<h2>${c[0]}<span class="ctl"><button data-act="rem" data-c="${ci}" aria-label="הסר מצבר">−</button><button data-act="add" data-c="${ci}">+ מצבר</button></span></h2>`+S.comps[ci].map((b,i)=>card(b,ci,i)).join("")).join("");
+  $("app").innerHTML=S.vs.map((v,vi)=>vi===S.o?full(v):`<div class="xc col" data-act="exp" data-vi="${vi}"><div class="top"><span>כלי ${v.n||"—"}</span><span>▾</span></div></div>`).join("");
   all();
 }
-const bOf=cd=>S.comps[cd.dataset.c][cd.dataset.i];
+const bOf=cd=>cur().comps[cd.dataset.c][cd.dataset.i];
 function all(){document.querySelectorAll(".card").forEach(cd=>upd(cd,bOf(cd)))}
 function upd(cd,b){
   const k={"תקין":"ok","תקין חלקית":"part","לא תקין":"bad","לא נדלק":"off"}[status(b)]||"";
@@ -190,18 +199,31 @@ function upd(cd,b){
 }
 
 // Focus flow: jump to the next enabled box
-const inputs=()=>[...document.querySelectorAll("#veh,#app .f")].filter(x=>!x.disabled);
+const inputs=()=>[...document.querySelectorAll("#app .f")].filter(x=>!x.disabled);
 function next(el){
   const l=inputs(),n=l[l.indexOf(el)+1];
   if(n){n.focus();n.select();n.scrollIntoView({block:"center",behavior:"smooth"})}
   else{el.blur();$("send").scrollIntoView({block:"center",behavior:"smooth"})}
 }
 
-$("veh").value=S.veh||"";
-$("veh").addEventListener("input",e=>{const t=e.target;t.value=S.veh=t.value.replace(/\D/g,"");save();if(t.value.length==3)next(t)});
 
+// Duplicate vehicle number: red message for 5 seconds, the duplicate number is cleared (an otherwise empty vehicle is removed) and the existing vehicle opens
+let bDT;
+function bToast(m){const t=$("dup");t.textContent=m;t.hidden=false;clearTimeout(bDT);bDT=setTimeout(()=>t.hidden=true,5000)}
+function chkDup(){
+  const i=S.o,v=cur();if(!v.n)return false;
+  const n=v.n.padStart(3,"0");let j=S.vs.findIndex((w,k)=>k!==i&&w.n&&w.n.padStart(3,"0")===n);
+  if(j<0)return false;
+  v.n="";if(!vhas(v)&&S.vs.length>1){S.vs.splice(i,1);if(j>i)j--}
+  S.o=j;save();render();bToast("כלי מס' "+n+" כבר קיים – נפתח הכלי הקיים");
+  $("app").children[j].scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+}
+$("app").addEventListener("change",e=>{if(e.target.dataset.a==="vn"&&e.target.isConnected)chkDup()});
 $("app").addEventListener("input",e=>{
-  const t=e.target,k=t.dataset.k;if(!k)return;
+  const t=e.target;
+  if(t.dataset.a==="vn"){t.value=cur().n=t.value.replace(/\D/g,"").slice(0,3);save();if(t.value.length==3&&!chkDup())next(t);return}
+  const k=t.dataset.k;if(!k)return;
   const cd=t.closest(".card"),b=bOf(cd);
   const val=k==="v"?fmtV(t.value,/^delete/.test(e.inputType||"")):t.value.replace(/\D/g,"");
   t.value=b[k]=val;
@@ -211,10 +233,16 @@ $("app").addEventListener("input",e=>{
 });
 
 $("app").addEventListener("click",e=>{
-  const bt=e.target.closest("button");if(!bt)return;
+  const bt=e.target.closest("[data-act]");if(!bt)return;
   const a=bt.dataset.act,cd=bt.closest(".card");
+  if(a==="exp"){S.o=+bt.dataset.vi;save();render();$("app").children[S.o].scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(a==="vrm"){
+    if(vhas(cur())&&!confirm("להסיר את הכלי?"))return;
+    S.vs.splice(S.o,1);if(!S.vs.length)S.vs.push(bv());S.o=Math.min(S.o,S.vs.length-1);
+    save();render();$("app").children[S.o].scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
   if(a==="add"||a==="rem"){
-    const ci=bt.dataset.c,L=S.comps[ci];
+    const ci=bt.dataset.c,L=cur().comps[ci];
     if(a==="add")L.push(blank());
     else if(L.length&&(!has(L[L.length-1])||confirm("להסיר את המצבר האחרון?")))L.pop();
     render();save();
@@ -247,11 +275,11 @@ nx.addEventListener("pointerdown",e=>e.preventDefault());
 nx.addEventListener("click",()=>next(document.activeElement));
 
 // Report: dashes, W prefix, "Voltage:" labels and status are added here
-function report(){
-  const n=(S.veh||"").padStart(3,"0");
+function repV(v){
+  const n=(v.n||"").padStart(3,"0");
   const parts=[];
   COMPS.forEach((c,ci)=>{
-    const bs=S.comps[ci].filter(has);
+    const bs=v.comps[ci].filter(has);
     if(!bs.length){parts.push(c[0]+" -\nלא נבדק");return}
     parts.push(c[0]+" -");
     bs.forEach(b=>{
@@ -265,9 +293,15 @@ function report(){
   });
   return`דוח מצברים כלי מס' ${n}\n${$("date").textContent}\n\n`+parts.join("\n\n");
 }
+// One report per vehicle that has data (or the first vehicle if none has), separated by a line
+function report(){let L=S.vs.filter(vhas);if(!L.length)L=[S.vs[0]];return L.map(repV).join("\n\n――――――――――\n\n")}
 $("send").onclick=()=>{location.href="https://wa.me/?text="+encodeURIComponent(report())};
+$("badd").onclick=()=>{
+  S.vs.push(bv());S.o=S.vs.length-1;save();render();
+  const n=document.querySelector("#app .vn");if(n){n.focus();n.scrollIntoView({block:"center"})}
+};
 $("new").onclick=()=>{
-  if(confirm("להתחיל דוח חדש? הנתונים הנוכחיים יימחקו.")){S=fresh();$("veh").value="";render();save();scrollTo({top:0,behavior:"smooth"})}
+  if(confirm("להתחיל דוח חדש? הנתונים הנוכחיים יימחקו.")){S=fresh();render();save();scrollTo({top:0,behavior:"smooth"})}
 };
 render();
 </script>
@@ -282,6 +316,7 @@ const dstr=()=>{const d=new Date();return d.getDate()+" "+M[d.getMonth()]};
 // (ids 0-22 are the old positions, so in-progress exams saved earlier stay valid; new checks get new ids)
 const E2=["לחצן לא יציב","רתמה לא מהודקת"];
 const C=[
+["תקלות כלליות: ",1,[],[],"",26],
 ["מפנ\"ג",0,[],["לא תקין"],"צריח:",25],
 ["פנסים אחוריים",1,["לוודא שלא זזים, אם צריך לחזק ממאחור"],["זזים"],"",0],
 ["יציבות קטבים",1,["לוודא שקטבים לא זזים, אם כן להדק"],["זזים"],"",1],
@@ -320,6 +355,18 @@ const save=()=>ST(SK(),S);
 const title=()=>app==="ext"?"בחינה חיצונית":S.m==="b"?"בחינה דו שבועית":"בחינה שבועית";
 const xl=g("xl"),co=g("co"),cop=g("cop");
 const grow=t=>{t.style.height="auto";t.style.height=t.scrollHeight+"px"};
+// Duplicate vehicle number: red message for 5 seconds, the duplicate number is cleared (an otherwise empty vehicle is removed) and the existing vehicle opens
+let xDT;
+function xToast(m){const t=g("dup");t.textContent=m;t.hidden=false;clearTimeout(xDT);xDT=setTimeout(()=>t.hidden=true,5000)}
+function chkDup(i){
+  const v=S.v[i];if(!v||!v.n)return false;
+  const n=v.n.padStart(3,"0");let j=S.v.findIndex((w,k)=>k!==i&&w.n&&w.n.padStart(3,"0")===n);
+  if(j<0)return false;
+  v.n="";if(!has(v)&&S.v.length>1){S.v.splice(i,1);if(j>i)j--}
+  S.o=j;save();draw();xToast("כלי מס' "+n+" כבר קיים – נפתח הכלי הקיים");
+  xl.children[j].scrollIntoView({behavior:"smooth",block:"start"});
+  return true;
+}
 
 function rows(v){
   let sec="",shown="",o="";
@@ -375,12 +422,12 @@ xl.addEventListener("click",e=>{
 xl.addEventListener("input",e=>{
   const t=e.target,a=t.dataset.a;if(a!=="n"&&a!=="t")return;
   const v=S.v[+t.closest(".xc").dataset.i];
-  if(a==="n"){t.value=v.n=t.value.replace(/\D/g,"").slice(0,3);if(v.n.length===3)t.blur()}
+  if(a==="n"){const ix=+t.closest(".xc").dataset.i;t.value=v.n=t.value.replace(/\D/g,"").slice(0,3);if(v.n.length===3){t.blur();save();chkDup(ix);return}}
   else{v.f[t.closest(".ck").dataset.k].t=t.value;grow(t)}
   save();
 });
 xl.addEventListener("change",e=>{
-  const t=e.target;if(t.dataset.a!=="t")return;
+  const t=e.target;if(t.dataset.a==="n"&&t.isConnected){chkDup(+t.closest(".xc").dataset.i);return}if(t.dataset.a!=="t")return;
   const n=C.find(c=>String(c[5])===t.closest(".ck").dataset.k),s=t.value.trim();
   if(!s||n[3].includes(s))return;
   UF[n[0]]=[s,...(UF[n[0]]||[]).filter(x=>x!==s)].slice(0,4);ST("ex_uf",UF);
