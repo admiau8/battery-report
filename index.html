@@ -186,7 +186,7 @@ function fmtV(raw,del){
   if(d.length<2||(del&&d.length==2))return d;
   return d.slice(0,2)+"."+d.slice(2);
 }
-const presets=()=>Object.entries(P).filter(e=>e[1].c>=1).sort((x,y)=>y[1].t-x[1].t).slice(0,6).map(e=>e[0]);
+const presets=(a="",b="")=>Object.entries(P).filter(([k,v])=>{if(!v||v.c<1)return false;const i=k.indexOf("-");return i>=0&&k.slice(0,i).startsWith(a)&&k.slice(i+1).startsWith(b)}).sort((x,y)=>y[1].t-x[1].t).slice(0,6).map(e=>e[0]);
 function countDate(b){
   const v=b.a.length==4&&b.b.length==2?b.a+"-"+b.b:"";
   if(v&&b.n!==v){b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};LS("bat_presets",P)}
@@ -216,9 +216,9 @@ function upd(cd,b){
   cd.querySelector(".badge").textContent={ok:"✓",part:"~",bad:"✕",off:"—"}[k]||+cd.dataset.i+1;
   cd.querySelector(".off").setAttribute("aria-pressed",b.off);
   cd.querySelectorAll("[data-k=c],[data-k=v]").forEach(x=>x.disabled=b.off);
-  const ch=cd.querySelector(".chips"),p=presets();
+  const ch=cd.querySelector(".chips"),p=presets(b.a,b.b);
   ch.innerHTML=p.map(x=>`<button data-act="pre" data-v="${x}">${x}</button>`).join("");
-  ch.hidden=!p.length||!!(b.a||b.b);
+  ch.hidden=!p.length||(b.a.length===4&&b.b.length===2);
 }
 
 // Focus flow: jump to the next enabled box
