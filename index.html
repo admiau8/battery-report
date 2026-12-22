@@ -189,7 +189,12 @@ function fmtV(raw,del){
 const presets=(a="",b="")=>Object.entries(P).filter(([k,v])=>{if(!v||v.c<1)return false;const i=k.indexOf("-");return i>=0&&k.slice(0,i).startsWith(a)&&k.slice(i+1).startsWith(b)}).sort((x,y)=>y[1].t-x[1].t).slice(0,6).map(e=>e[0]);
 function countDate(b){
   const v=b.a.length==4&&b.b.length==2?b.a+"-"+b.b:"";
-  if(v&&b.n!==v){b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};LS("bat_presets",P)}
+  if(!v||b.n===v)return false;
+  b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};
+  const e=Object.entries(P);
+  if(e.length>500)P=Object.fromEntries(e.sort((x,y)=>(y[1]?.t||0)-(x[1]?.t||0)).slice(0,500));
+  LS("bat_presets",P);
+  return true;
 }
 // Normalize battery serial number (digits only, remove leading zeros)
 const normS=s=>{const u=String(s||"").toUpperCase();if(u.includes("X"))return"";return u.replace(/\D/g,"").replace(/^0+(?=\d)/,"");};
@@ -274,7 +279,7 @@ $("app").addEventListener("input",e=>{
   const cd=t.closest(".card"),b=bOf(cd);
   const val=k==="v"?fmtV(t.value,/^delete/.test(e.inputType||"")):(k==="s"||k==="a"||k==="b")?t.value.replace(/-/g,"X").replace(/[^0-9X]/gi,"").toUpperCase():t.value.replace(/\D/g,"");
   t.value=b[k]=val;
-  if(k==="a"||k==="b"){countDate(b);all()}else upd(cd,b);
+  if(k==="a"||k==="b")countDate(b)?all():upd(cd,b);else upd(cd,b);
   save();
   if(k==="s"&&val.length==7&&dupBat(cd,b))return;
   if({s:val.length==7,a:val.length==4,b:val.length==2,c:val.length==4,v:/\.\d\d$/.test(val)}[k])next(t);
@@ -308,7 +313,7 @@ $("app").addEventListener("click",e=>{
   if(a==="pre"){
     const v=bt.dataset.v;b.a=v.slice(0,4);b.b=v.slice(5);
     cd.querySelector("[data-k=a]").value=b.a;cd.querySelector("[data-k=b]").value=b.b;
-    countDate(b);all();save();next(cd.querySelector("[data-k=b]"));
+    countDate(b)?all():upd(cd,b);save();next(cd.querySelector("[data-k=b]"));
   }
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("#veh,.f")){e.preventDefault();next(e.target)}});
