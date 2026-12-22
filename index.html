@@ -199,7 +199,7 @@ function countDate(b){
 // Normalize battery serial number (digits only, remove leading zeros)
 const normS=s=>{const u=String(s||"").toUpperCase();if(u.includes("X"))return"";return u.replace(/\D/g,"").replace(/^0+(?=\d)/,"");};
 
-const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"numeric"}" pattern="${d?"[0-9.,]*":(k==="s"||k==="a"||k==="b")?"[0-9X-]*":"[0-9]*"}" enterkeyhint="next" maxlength="${m}" placeholder="${p}" value="${v}" autocomplete="off">`;
+const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"numeric"}" pattern="${d?"[0-9.,]*":(k==="s"||k==="a"||k==="b")?"[0-9X\\-]*":"[0-9]*"}" enterkeyhint="next" maxlength="${m}" placeholder="${p}" value="${v}" autocomplete="off">`;
 const card=(b,ci,i,vi=S.o)=>`<div class="card" data-vi="${vi}" data-c="${ci}" data-i="${i}"><div class="top"><span class="badge"></span><div class="ser"><b>W</b>${I("s",7,"מס' מצבר",b.s)}</div><button class="off" data-act="off" aria-pressed="false">לא נדלק</button></div>
 <div class="grid"><div><label>תאריך ייצור</label><div class="dt">${I("a",4,"0000",b.a)}<i>-</i>${I("b",2,"00",b.b)}</div></div><div><label>CCA</label>${I("c",4,"",b.c)}</div><div><label>Voltage</label>${I("v",5,"",b.v,1)}</div></div><div class="chips"></div></div>`;
 
