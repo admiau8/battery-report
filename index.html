@@ -76,6 +76,9 @@ textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:non
 .xc{display:grid;gap:4px;padding:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;scroll-margin-top:84px}
 .xc.col{padding:14px 12px;font-size:19px;font-weight:700}
 .xc.col .top{justify-content:space-between}
+.vmeta{display:flex;align-items:center;gap:8px}
+.vwarn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--warnb);color:var(--warn);font-size:15px;font-weight:900;line-height:1}
+.vun{font-size:13px;font-weight:700;color:var(--warn)}
 .sh{margin:14px 2px 2px;font-size:16px;color:var(--acc)}
 .ck{padding:8px 0;border-top:1px solid var(--line)}
 .vb{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font-size:19px;font-weight:800}
@@ -183,21 +186,26 @@ function fmtV(raw,del){
   if(d.length<2||(del&&d.length==2))return d;
   return d.slice(0,2)+"."+d.slice(2);
 }
-const presets=()=>Object.entries(P).filter(e=>e[1].c>=3).sort((x,y)=>y[1].t-x[1].t).slice(0,6).map(e=>e[0]);
+const presets=()=>Object.entries(P).filter(e=>e[1].c>=1).sort((x,y)=>y[1].t-x[1].t).slice(0,6).map(e=>e[0]);
 function countDate(b){
   const v=b.a.length==4&&b.b.length==2?b.a+"-"+b.b:"";
   if(v&&b.n!==v){b.n=v;const p=P[v]||{c:0};P[v]={c:p.c+1,t:Date.now()};LS("bat_presets",P)}
 }
 // Normalize battery serial number (digits only, remove leading zeros)
-const normS=s=>String(s||"").replace(/\D/g,"").replace(/^0+(?=\d)/,"");
+const normS=s=>{const u=String(s||"").toUpperCase();if(u.includes("X"))return"";return u.replace(/\D/g,"").replace(/^0+(?=\d)/,"");};
 
-const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"numeric"}" pattern="${d?"[0-9.,]*":"[0-9]*"}" enterkeyhint="next" maxlength="${m}" placeholder="${p}" value="${v}" autocomplete="off">`;
+const I=(k,m,p,v,d)=>`<input class="f" data-k="${k}" inputmode="${d?"decimal":"numeric"}" pattern="${d?"[0-9.,]*":(k==="s"||k==="a"||k==="b")?"[0-9X-]*":"[0-9]*"}" enterkeyhint="next" maxlength="${m}" placeholder="${p}" value="${v}" autocomplete="off">`;
 const card=(b,ci,i,vi=S.o)=>`<div class="card" data-vi="${vi}" data-c="${ci}" data-i="${i}"><div class="top"><span class="badge"></span><div class="ser"><b>W</b>${I("s",7,"מס' מצבר",b.s)}</div><button class="off" data-act="off" aria-pressed="false">לא נדלק</button></div>
 <div class="grid"><div><label>תאריך ייצור</label><div class="dt">${I("a",4,"0000",b.a)}<i>-</i>${I("b",2,"00",b.b)}</div></div><div><label>CCA</label>${I("c",4,"",b.c)}</div><div><label>Voltage</label>${I("v",5,"",b.v,1)}</div></div><div class="chips"></div></div>`;
 
 const full=(v,vi=S.o)=>`<div class="xc"><div class="top"><span>כלי מספר</span><input class="tx vn f" data-a="vn" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" maxlength="3" placeholder="000" autocomplete="off" value="${v.n}"><button class="off" data-act="vrm">הסר כלי</button></div>`+COMPS.map((c,ci)=>`<h2>${c[0]}<span class="ctl"><button data-act="rem" data-c="${ci}" aria-label="הסר מצבר">−</button><button data-act="add" data-c="${ci}">+ מצבר</button></span></h2>`+v.comps[ci].map((b,i)=>card(b,ci,i,vi)).join("")).join("")+`</div>`;
 function render(){
-  $("app").innerHTML=S.vs.map((v,vi)=>vi===S.o?full(v,vi):`<div class="xc col" data-act="exp" data-vi="${vi}"><div class="top"><span>כלי ${v.n||"—"}</span><span>▾</span></div></div>`).join("");
+  $("app").innerHTML=S.vs.map((v,vi)=>{
+    if(vi===S.o)return full(v,vi);
+    const un=!!v.n&&!v.comps.some(c=>c.some(has));
+    const badge=un?`<span class="vmeta"><span class="vwarn" aria-label="לא נבדק">!</span><span class="vun">לא נבדק</span></span>`:"";
+    return`<div class="xc col" data-act="exp" data-vi="${vi}"><div class="top"><span>כלי ${v.n||"—"}</span><span class="vmeta">${badge}<span>▾</span></span></div></div>`;
+  }).join("");
   all();
 }
 const bOf=cd=>cur().comps[cd.dataset.c][cd.dataset.i];
@@ -264,7 +272,7 @@ $("app").addEventListener("input",e=>{
   if(t.dataset.a==="vn"){t.value=cur().n=t.value.replace(/\D/g,"").slice(0,3);save();if(t.value.length==3&&!chkDup())next(t);return}
   const k=t.dataset.k;if(!k)return;
   const cd=t.closest(".card"),b=bOf(cd);
-  const val=k==="v"?fmtV(t.value,/^delete/.test(e.inputType||"")):t.value.replace(/\D/g,"");
+  const val=k==="v"?fmtV(t.value,/^delete/.test(e.inputType||"")):(k==="s"||k==="a"||k==="b")?t.value.replace(/-/g,"X").replace(/[^0-9X]/gi,"").toUpperCase():t.value.replace(/\D/g,"");
   t.value=b[k]=val;
   if(k==="a"||k==="b"){countDate(b);all()}else upd(cd,b);
   save();
