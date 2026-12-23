@@ -402,21 +402,24 @@ function checkBeforeSend(){
   return true;
 }
 function sendWA(text){
-  const url="https://wa.me/?text="+encodeURIComponent(text);
+  const url="https://wa.me/?text="+encodeURIComponent(text),tooLong=url.length>4000;
   // Safe URL limit for browsers/WhatsApp deep links (Hebrew characters expand ~3-6x in URL encoding)
-  if(url.length<=4000){location.href=url;return}
   const done=()=>{
+    if(!tooLong){location.href=url;return}
     bToast("הדוח ארוך מאוד – הועתק ללוח! פותח ווטסאפ להדבקה.");
     setTimeout(()=>{location.href="https://wa.me/"},700);
   };
+  const fail=()=>{
+    if(!tooLong){location.href=url;return}
+    bToast("הדוח ארוך מדי לקישור ווטסאפ והעתקה אוטומטית נכשלה");
+  };
   const fallback=()=>{
     const ta=document.createElement("textarea");
-    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    ta.value=text;ta.style.position="fixed";ta.style.top="0";ta.style.left="0";ta.style.opacity="0";
     document.body.appendChild(ta);ta.focus();ta.select();
     let ok=false;try{ok=document.execCommand("copy")}catch(e){}
     document.body.removeChild(ta);
-    if(ok)done();
-    else bToast("הדוח ארוך מדי לקישור ווטסאפ והעתקה אוטומטית נכשלה");
+    ok?done():fail();
   };
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -593,20 +596,23 @@ function report(){
 }
 g("xsend").onclick=()=>{
   addCo(S.co);
-  const text=report(),url="https://wa.me/?text="+encodeURIComponent(text);
-  if(url.length<=4000){location.href=url;return}
+  const text=report(),url="https://wa.me/?text="+encodeURIComponent(text),tooLong=url.length>4000;
   const done=()=>{
+    if(!tooLong){location.href=url;return}
     xToast("הבחינה ארוכה מאוד – הועתקה ללוח! פותח ווטסאפ להדבקה.");
     setTimeout(()=>{location.href="https://wa.me/"},700);
   };
+  const fail=()=>{
+    if(!tooLong){location.href=url;return}
+    xToast("הבחינה ארוכה מדי לקישור ווטסאפ והעתקה אוטומטית נכשלה");
+  };
   const fallback=()=>{
     const ta=document.createElement("textarea");
-    ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+    ta.value=text;ta.style.position="fixed";ta.style.top="0";ta.style.left="0";ta.style.opacity="0";
     document.body.appendChild(ta);ta.focus();ta.select();
     let ok=false;try{ok=document.execCommand("copy")}catch(e){}
     document.body.removeChild(ta);
-    if(ok)done();
-    else xToast("הבחינה ארוכה מדי לקישור ווטסאפ והעתקה אוטומטית נכשלה");
+    ok?done():fail();
   };
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done).catch(fallback);
