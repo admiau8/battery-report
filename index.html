@@ -52,6 +52,7 @@ label{display:block;margin-bottom:3px;font-size:12px;color:var(--mute)}
 .credit{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
 .set-wrap{display:flex;justify-content:center;margin:14px 0 4px}
 .set-btn{height:36px;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--mute);font:inherit;font-size:14px;font-weight:700}
+.set-nav{display:block;width:100%;height:60px;margin:12px 0;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:19px;font-weight:700}
 .reset-btn{display:block;width:100%;height:60px;margin:24px 0 10px;border:0;border-radius:16px;background:var(--bad);color:#fff;font:inherit;font-size:20px;font-weight:800}
 #nx{position:fixed;left:12px;bottom:10px;z-index:9;height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--acc);color:var(--accI);font:inherit;font-size:16px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 
@@ -125,7 +126,25 @@ textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:non
 <header><h1>הגדרות</h1></header>
 <main>
 <div class="bar"><button class="sw" data-go>חזרה לבחירת יישומון</button></div>
+<button class="set-nav" data-app="set-bat">הגדרות דו"ח מצברים</button>
+<button class="set-nav" data-app="set-ex">הגדרות בחינות</button>
 <button class="reset-btn" id="reset-app">איפוס התוכנה</button>
+<p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
+</main>
+</section>
+<section id="set-bat" hidden>
+<header><h1>הגדרות דו"ח מצברים</h1></header>
+<main>
+<div class="bar"><button class="sw" data-app="set">חזרה להגדרות</button></div>
+<button class="reset-btn" id="reset-bat-pre">איפוס פריסטים</button>
+<p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
+</main>
+</section>
+<section id="set-ex" hidden>
+<header><h1>הגדרות בחינות</h1></header>
+<main>
+<div class="bar"><button class="sw" data-app="set">חזרה להגדרות</button></div>
+<button class="reset-btn" id="reset-ex-pre">איפוס פריסטים</button>
 <p class="credit">התוכנה נבנתה על ידי עמיחי דביר מגדוד 532</p>
 </main>
 </section>
@@ -411,6 +430,12 @@ $("badd").onclick=()=>{
 $("new").onclick=()=>{
   if(confirm("להתחיל דוח חדש? הנתונים הנוכחיים יימחקו.")){S=fresh();render();save();scrollTo({top:0,behavior:"smooth"})}
 };
+$("reset-bat-pre").onclick=()=>{
+  if(!confirm("לאפס את הפריסטים של דו\"ח מצברים?"))return;
+  P={};try{localStorage.removeItem("bat_presets")}catch(e){}
+  all();
+  alert("הפריסטים של דו\"ח מצברים אופסו.");
+};
 render();
 </script>
 <script>
@@ -589,7 +614,7 @@ g("xsend").onclick=()=>{
 };
 
 // Launcher / router: the chosen app is remembered and opens on every load
-const ids=["bh","bm","lnc","ex","mo","set"],MAP={bat:["bh","bm"],wk:["ex"],ext:["ex"],mon:["mo"],lnc:["lnc"],set:["set"]};
+const ids=["bh","bm","lnc","ex","mo","set","set-bat","set-ex"],MAP={bat:["bh","bm"],wk:["ex"],ext:["ex"],mon:["mo"],lnc:["lnc"],set:["set"],"set-bat":["set-bat"],"set-ex":["set-ex"]};
 function show(v){
   ids.forEach(i=>g(i).hidden=!MAP[v].includes(i));
   g("nx").hidden=true;
@@ -599,9 +624,17 @@ function show(v){
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-go],[data-app]");if(!b)return;
   if(b.dataset.app===undefined){show("lnc");return}
-  const a=b.dataset.app;if(a!=="mon"&&a!=="set")ST("app_sel",a);
+  const a=b.dataset.app;if(["bat","wk","ext"].includes(a))ST("app_sel",a);
   show(a);
 });
+const rbe=g("reset-ex-pre");
+if(rbe)rbe.onclick=()=>{
+  if(!confirm("לאפס את הפריסטים של בחינות?"))return;
+  CO=[];UF={};
+  try{localStorage.removeItem("ex_co");localStorage.removeItem("ex_uf")}catch(e){}
+  drawCo();if(S&&(app==="wk"||app==="ext"))draw();
+  alert("הפריסטים של בחינות אופסו.");
+};
 const rb=g("reset-app");
 if(rb)rb.onclick=()=>{
   if(!confirm("לאפס את התוכנה? כל הנתונים, הטיוטות וההגדרות יימחקו."))return;
