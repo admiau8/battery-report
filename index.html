@@ -529,7 +529,12 @@ const drawCo=()=>{cop.innerHTML=CO.map(x=>`<button data-co="${esc(x)}">${esc(x)}
 function draw(){
   g("xt").textContent=title();
   g("seg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.m));
-  xl.innerHTML=S.v.map((v,i)=>i===S.o?full(v,i):`<div class="xc col" data-a="exp" data-i="${i}"><div class="top"><span>כלי ${esc(v.n)||"—"}</span><span>▾</span></div></div>`).join("");
+  xl.innerHTML=S.v.map((v,i)=>{
+    if(i===S.o)return full(v,i);
+    const un=!!v.n&&!Object.keys(v.d).length&&!Object.keys(v.f).length;
+    const badge=un?`<span class="vmeta"><span class="vwarn" aria-label="לא נבדק">!</span><span class="vun">לא נבדק</span></span>`:"";
+    return`<div class="xc col" data-a="exp" data-i="${i}"><div class="top"><span>כלי ${esc(v.n)||"—"}</span><span class="vmeta">${badge}<span>▾</span></span></div></div>`;
+  }).join("");
   xl.querySelectorAll("textarea.tx").forEach(grow);
 }
 function openX(a){
