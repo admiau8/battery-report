@@ -47,7 +47,7 @@ label{display:block;margin-bottom:3px;font-size:12px;color:var(--mute)}
 .dt input:first-child{flex:3}.dt input:last-child{flex:2}
 .dt i{font-style:normal;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{height:36px;padding:0 12px;border:1.5px dashed var(--acc);border-radius:18px;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:700;direction:ltr}
+.chips button{min-height:36px;max-width:100%;padding:6px 12px;border:1.5px dashed var(--acc);border-radius:18px;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:700;line-height:1.25;direction:ltr;overflow-wrap:anywhere;word-break:break-word}
 #send{display:block;width:100%;height:66px;margin:24px 0 10px;border:0;border-radius:16px;background:var(--acc);color:var(--accI);font:inherit;font-size:23px;font-weight:800}
 .credit{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
 .set-wrap{display:flex;justify-content:center;margin:14px 0 4px}
@@ -67,30 +67,30 @@ label{display:block;margin-bottom:3px;font-size:12px;color:var(--mute)}
 .msg{margin:40px 8px;text-align:center;font-size:20px;font-weight:700;color:var(--acc)}
 #ex .veh input{width:130px}
 .tx{direction:rtl;text-align:right;padding:0 10px;font-size:17px}
-textarea.tx{height:auto;min-height:46px;padding:10px;line-height:1.35;resize:none;overflow:hidden;field-sizing:content}
+textarea.tx{height:auto;min-height:46px;max-width:100%;padding:10px;line-height:1.35;resize:none;overflow:hidden;field-sizing:content;overflow-wrap:anywhere;word-break:break-word}
 .vn{flex:none;width:90px;direction:ltr;text-align:center;font-size:19px}
 .vn+.off{margin-inline-start:auto}
 .seg{display:flex;border:1.5px solid var(--acc);border-radius:12px;overflow:hidden;margin:6px 0 10px}
 .seg button{flex:1;height:44px;border:0;background:none;color:var(--acc);font:inherit;font-size:17px;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--acc);color:var(--accI)}
-#cop{margin:8px 0}#cop:empty{display:none}#cop button{direction:rtl}
-.xc{display:grid;gap:4px;padding:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;scroll-margin-top:84px}
+#cop{margin:8px 0}#cop:empty{display:none}#cop button{direction:rtl;text-align:right}
+.xc{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;scroll-margin-top:84px}
 .xc.col{padding:14px 12px;font-size:19px;font-weight:700}
 .xc.col .top{justify-content:space-between}
 .vmeta{display:flex;align-items:center;gap:8px}
 .vwarn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--warnb);color:var(--warn);font-size:15px;font-weight:900;line-height:1}
 .vun{font-size:13px;font-weight:700;color:var(--warn)}
 .sh{margin:14px 2px 2px;font-size:16px;color:var(--acc)}
-.ck{padding:8px 0;border-top:1px solid var(--line)}
+.ck{min-width:0;padding:8px 0;border-top:1px solid var(--line)}
 .vb{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font-size:19px;font-weight:800}
 .vb[aria-pressed=true]{background:var(--okb);border-color:var(--ok);color:var(--ok)}
-.nm{flex:1;font-size:16px}
+.nm{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}
 .xb{flex:none;height:36px;padding:0 10px;border:1.5px solid var(--bad);border-radius:9px;background:none;color:var(--bad);font:inherit;font-size:14px;font-weight:700}
 .xb[aria-pressed=true]{background:var(--bad);color:var(--card)}
 .nt{margin-inline-start:44px;font-size:12px;color:var(--mute)}
-.fp{display:grid;gap:8px;margin-top:8px}
-.pcs{display:flex;flex-wrap:wrap;gap:6px}
-.pc{--c:var(--bl);height:36px;padding:0 12px;border:1.5px solid var(--c);border-radius:18px;background:none;color:var(--c);font:inherit;font-size:15px;font-weight:700}
+.fp{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.pcs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.pc{--c:var(--bl);min-height:36px;max-width:100%;padding:6px 12px;border:1.5px solid var(--c);border-radius:18px;background:none;color:var(--c);font:inherit;font-size:15px;font-weight:700;line-height:1.25;text-align:right;overflow-wrap:anywhere;word-break:break-word}
 .pc.u{--c:var(--ok)}
 .pc[aria-pressed=true]{background:var(--c);color:var(--card)}
 .nt.rd{margin-inline-start:0;color:var(--bad);font-weight:700}
